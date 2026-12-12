@@ -5,88 +5,87 @@ require_relative 'node'
 # A singly linked list. Each node points to the next one and the list keeps a
 # reference to the first node.
 class LinkedList
-  attr_reader :head
-
   def initialize
-    @head = nil
+    @first = nil
   end
 
   def append(value)
     node = Node.new(value)
-    if head.nil?
-      @head = node
+    if @first.nil?
+      @first = node
     else
-      tail.next_node = node
+      last_node.next_node = node
     end
     self
   end
 
   def prepend(value)
-    @head = Node.new(value, head)
+    @first = Node.new(value, @first)
     self
   end
 
   def size
-    count = 0
-    each_node { count += 1 }
-    count
+    each_node.count
+  end
+
+  def head
+    @first&.value
   end
 
   def tail
-    node = head
-    node = node.next_node while node&.next_node
-    node
+    last_node&.value
   end
 
   def at(index)
-    return nil if index.negative?
-
-    each_node.with_index { |node, position| return node if position == index }
-    nil
+    node_at(index)&.value
   end
 
+  # Removes the first node and returns its value.
   def pop
-    return nil if head.nil?
-    return shift_head if head.next_node.nil?
+    return nil if @first.nil?
 
-    before_last = at(size - 2)
-    last = before_last.next_node
-    before_last.next_node = nil
-    last
+    removed = @first
+    @first = removed.next_node
+    removed.value
   end
 
   def contains?(value)
-    !find(value).nil?
+    each_node.any? { |node| node.value == value }
   end
 
-  def find(value)
-    each_node.with_index { |node, index| return index if node.value == value }
+  def index(value)
+    each_node.with_index { |node, position| return position if node.value == value }
     nil
   end
 
-  def insert_at(value, index)
-    raise IndexError, "index #{index} is outside the list" if index.negative? || index > size
-    return prepend(value) if index.zero?
+  def to_s
+    return '' if @first.nil?
 
-    previous = at(index - 1)
-    previous.next_node = Node.new(value, previous.next_node)
+    "#{each_node.map { |node| "( #{node.value} )" }.join(' -> ')} -> nil"
+  end
+
+  def insert_at(index, *values)
+    raise IndexError, "index #{index} is outside the list" if index.negative? || index > size
+
+    values.reverse_each do |value|
+      if index.zero?
+        prepend(value)
+      else
+        previous = node_at(index - 1)
+        previous.next_node = Node.new(value, previous.next_node)
+      end
+    end
     self
   end
 
   def remove_at(index)
     raise IndexError, "index #{index} is outside the list" if index.negative? || index >= size
-    return shift_head if index.zero?
+    return pop if index.zero?
 
-    previous = at(index - 1)
+    previous = node_at(index - 1)
     removed = previous.next_node
     previous.next_node = removed.next_node
-    removed
-  end
-
-  def to_s
-    parts = []
-    each_node { |node| parts << "( #{node.value} )" }
-    (parts + ['nil']).join(' -> ')
+    removed.value
   end
 
   private
@@ -94,17 +93,21 @@ class LinkedList
   def each_node
     return enum_for(:each_node) unless block_given?
 
-    node = head
+    node = @first
     while node
       yield node
       node = node.next_node
     end
   end
 
-  def shift_head
-    first = head
-    @head = first.next_node
-    first.next_node = nil
-    first
+  def last_node
+    each_node.reduce(nil) { |_, node| node }
+  end
+
+  def node_at(index)
+    return nil if index.negative?
+
+    each_node.with_index { |node, position| return node if position == index }
+    nil
   end
 end

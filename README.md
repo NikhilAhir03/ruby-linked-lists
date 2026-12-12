@@ -7,7 +7,8 @@ Project's Ruby course.
 ```ruby
 list = LinkedList.new
 list.append('dog').append('cat').prepend('fish')
-puts list   # ( fish ) -> ( dog ) -> ( cat ) -> nil
+puts list                  # ( fish ) -> ( dog ) -> ( cat ) -> nil
+list.insert_at(1, 10, 11)  # ( fish ) -> ( 10 ) -> ( 11 ) -> ( dog ) -> ( cat ) -> nil
 ```
 
 ## Methods
@@ -16,16 +17,16 @@ puts list   # ( fish ) -> ( dog ) -> ( cat ) -> nil
 | --- | --- |
 | `append(value)` / `prepend(value)` | Adds a node to the end / start |
 | `size` | Number of nodes |
-| `head` / `tail` | First / last node |
-| `at(index)` | Node at an index, or `nil` |
-| `pop` | Removes and returns the last node |
+| `head` / `tail` | Value of the first / last node, or `nil` if the list is empty |
+| `at(index)` | Value of the node at an index, or `nil` |
+| `pop` | Removes the head node and returns its value |
 | `contains?(value)` | Whether a value is in the list |
-| `find(value)` | Index of a value, or `nil` |
-| `to_s` | `( value ) -> ( value ) -> nil` |
-| `insert_at(value, index)` | Extra credit: inserts a node at an index |
-| `remove_at(index)` | Extra credit: removes the node at an index |
+| `index(value)` | Index of the first node with that value, or `nil` |
+| `to_s` | `( value ) -> ( value ) -> nil`, or an empty string for an empty list |
+| `insert_at(index, *values)` | Extra credit: inserts new nodes with the values at an index |
+| `remove_at(index)` | Extra credit: removes the node at an index and returns its value |
 
-`insert_at` and `remove_at` raise `IndexError` for an index outside the list.
+`insert_at` and `remove_at` raise `IndexError` for an index out of bounds.
 
 ## Run it
 

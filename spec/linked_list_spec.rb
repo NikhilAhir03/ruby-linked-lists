@@ -9,11 +9,14 @@ RSpec.describe LinkedList do
     values.each { |value| list.append(value) }
   end
 
-  it 'starts empty' do
-    expect(list.size).to eq(0)
-    expect(list.head).to be_nil
-    expect(list.tail).to be_nil
-    expect(list.to_s).to eq('nil')
+  describe 'an empty list' do
+    it 'has no nodes' do
+      expect(list.size).to eq(0)
+      expect(list.head).to be_nil
+      expect(list.tail).to be_nil
+      expect(list.pop).to be_nil
+      expect(list.to_s).to eq('')
+    end
   end
 
   describe '#append and #prepend' do
@@ -21,61 +24,74 @@ RSpec.describe LinkedList do
       fill('b', 'c')
       list.prepend('a')
       expect(list.to_s).to eq('( a ) -> ( b ) -> ( c ) -> nil')
-      expect(list.head.value).to eq('a')
-      expect(list.tail.value).to eq('c')
+      expect(list.head).to eq('a')
+      expect(list.tail).to eq('c')
       expect(list.size).to eq(3)
     end
   end
 
   describe '#at' do
-    it 'returns the node at an index, or nil past the end' do
+    it 'returns the value at an index, or nil when there is no node there' do
       fill('a', 'b', 'c')
-      expect(list.at(1).value).to eq('b')
+      expect(list.at(1)).to eq('b')
       expect(list.at(5)).to be_nil
       expect(list.at(-1)).to be_nil
     end
   end
 
   describe '#pop' do
-    it 'removes and returns the last node' do
+    it 'removes the head node and returns its value' do
       fill('a', 'b')
-      expect(list.pop.value).to eq('b')
-      expect(list.to_s).to eq('( a ) -> nil')
-      expect(list.pop.value).to eq('a')
+      expect(list.pop).to eq('a')
+      expect(list.to_s).to eq('( b ) -> nil')
+      expect(list.pop).to eq('b')
       expect(list.pop).to be_nil
     end
   end
 
-  describe '#contains? and #find' do
-    it 'search by value' do
-      fill('dog', 'cat')
+  describe '#contains? and #index' do
+    it 'search by value and return the first match' do
+      fill('dog', 'cat', 'cat')
       expect(list.contains?('cat')).to be true
       expect(list.contains?('fish')).to be false
-      expect(list.find('cat')).to eq(1)
-      expect(list.find('fish')).to be_nil
+      expect(list.index('cat')).to eq(1)
+      expect(list.index('fish')).to be_nil
     end
   end
 
-  describe '#insert_at and #remove_at' do
-    before { fill('a', 'c') }
+  describe '#insert_at' do
+    before { fill(1, 2, 3) }
 
-    it 'insert in the middle, at the start and at the end' do
-      list.insert_at('b', 1)
-      list.insert_at('start', 0)
-      list.insert_at('end', 4)
-      expect(list.to_s).to eq('( start ) -> ( a ) -> ( b ) -> ( c ) -> ( end ) -> nil')
+    it 'inserts several values at an index' do
+      list.insert_at(1, 10, 11)
+      expect(list.to_s).to eq('( 1 ) -> ( 10 ) -> ( 11 ) -> ( 2 ) -> ( 3 ) -> nil')
     end
 
-    it 'remove from the middle and the start' do
-      list.append('d')
-      expect(list.remove_at(1).value).to eq('c')
-      expect(list.remove_at(0).value).to eq('a')
-      expect(list.to_s).to eq('( d ) -> nil')
+    it 'inserts at the start and the end' do
+      list.insert_at(0, 0)
+      list.insert_at(4, 4)
+      expect(list.to_s).to eq('( 0 ) -> ( 1 ) -> ( 2 ) -> ( 3 ) -> ( 4 ) -> nil')
     end
 
-    it 'raise IndexError outside the list' do
-      expect { list.insert_at('x', 5) }.to raise_error(IndexError)
-      expect { list.remove_at(2) }.to raise_error(IndexError)
+    it 'raises IndexError out of bounds' do
+      expect { list.insert_at(4, 'x') }.to raise_error(IndexError)
+      expect { list.insert_at(-1, 'x') }.to raise_error(IndexError)
+    end
+  end
+
+  describe '#remove_at' do
+    before { fill(1, 2, 3) }
+
+    it 'removes nodes from the middle, the end and the start' do
+      expect(list.remove_at(1)).to eq(2)
+      expect(list.remove_at(1)).to eq(3)
+      expect(list.remove_at(0)).to eq(1)
+      expect(list.to_s).to eq('')
+    end
+
+    it 'raises IndexError out of bounds' do
+      expect { list.remove_at(3) }.to raise_error(IndexError)
+      expect { list.remove_at(-1) }.to raise_error(IndexError)
     end
   end
 end
